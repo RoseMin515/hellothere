@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>계승</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0a0c;--paper:#ece4d4;--ink:#d6cdbd;--dim:#8a8276;--red:#9b2226;--gold:#c2a46a;--line:#2e292b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Noto Serif KR','Nanum Myeongjo','Batang',serif;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 0%,#1d1316 0%,#0b0a0c 60%)}
+button{font-family:inherit;cursor:pointer}
+.screen{display:none;position:fixed;inset:0}
+.screen.on{display:flex}
+
+/* ---------- 타이틀 ---------- */
+#title{flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.bigbg{position:absolute;font-size:38vmin;font-weight:900;color:#fff;opacity:.035;letter-spacing:.05em;pointer-events:none}
+.tbox{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.pre{font-size:12px;letter-spacing:.6em;color:var(--dim)}
+h1{margin:0;font-size:72px;font-weight:900;letter-spacing:.35em;padding-left:.35em;color:var(--paper);text-shadow:0 0 30px rgba(155,34,38,.5)}
+.sub{color:var(--gold);letter-spacing:.4em;font-size:14px;margin-bottom:34px}
+.btn{background:rgba(0,0,0,.3);border:1px solid var(--gold);color:var(--paper);padding:14px 30px;font-size:17px;min-width:210px;letter-spacing:.2em;transition:.2s}
+.btn:active{background:rgba(194,164,106,.2)}
+.btn.ghost{border-color:#4a423c;color:var(--dim)}
+.foot{position:absolute;bottom:22px;font-size:12px;color:#5d5650;letter-spacing:.1em}
+.petal{position:absolute;top:-20px;width:10px;height:14px;background:#eee8dc;border-radius:60% 40% 60% 40%;opacity:.5;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg) translateX(60px)}}
+
+/* ---------- 게임 ---------- */
+#game{flex-direction:column;max-width:680px;margin:0 auto;left:0;right:0}
+#top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.35)}
+#room{flex:1;font-size:13.5px;color:var(--gold);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hp{display:flex;gap:2px}
+.bf{color:#c9a96e;display:inline-flex}.bf.e{color:#3a3430}
+#top button{background:none;border:1px solid #4a423c;color:var(--ink);padding:6px 10px;font-size:13px}
+#main{flex:1;overflow-y:auto;padding:22px 18px 40px;-webkit-overflow-scrolling:touch}
+.line{opacity:0;animation:fadeUp .6s forwards;margin:0 0 16px;line-height:1.85;font-size:16.5px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.say .nm{font-size:12.5px;color:var(--gold);letter-spacing:.2em;margin-bottom:3px}
+.say .tx{border-left:2px solid var(--red);padding-left:12px;color:var(--paper)}
+.sys{text-align:center;font-size:13.5px;color:#9fb7c9;border-top:1px dashed #2f3a44;border-bottom:1px dashed #2f3a44;padding:8px 0}
+.ins{text-align:center;padding:16px 12px;border:1px solid #5a4a30;background:rgba(194,164,106,.06);color:#eadcb3;font-size:17px;letter-spacing:.03em}
+.bad{color:#e09a9a}
+#choices{opacity:0;animation:fadeUp .5s forwards;margin-top:10px}
+.instant .line,.instant #choices{animation-delay:0s!important;animation-duration:.01s!important}
+.ch{display:block;width:100%;text-align:left;margin:9px 0;padding:14px 16px;background:rgba(255,255,255,.025);border:1px solid #3a3430;color:var(--paper);font-size:16px;line-height:1.5;transition:.15s}
+.ch::before{content:'›  ';color:var(--gold)}
+.ch:active{background:rgba(194,164,106,.15);border-color:var(--gold)}
+.ch:disabled{opacity:.33}
+.ch.main{border-color:var(--gold)}
+
+/* ---------- 화투패 ---------- */
+.grid{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:6px 0 14px}
+.card{width:66px;height:106px;border-radius:6px;border:3px solid #7a1a1d;background:linear-gradient(170deg,#f3eadb,#ddcfb3);color:#2a1a12;position:relative;display:flex;flex-direction:column;align-items:center;transition:transform .15s,box-shadow .15s;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.card .cm{position:absolute;top:3px;left:5px;font-size:10.5px;font-weight:600}
+.card .ck{position:absolute;top:3px;right:5px;font-size:9px;color:#7a1a1d}
+.card .cg{font-size:31px;font-weight:900;margin-top:24px;line-height:1}
+.card .cn{position:absolute;bottom:6px;font-size:10.5px;text-align:center;width:100%;letter-spacing:-.02em}
+.k-gw .cg{color:#a87b10;text-shadow:0 0 6px rgba(220,170,40,.5)}
+.k-yeol .cg{color:#2d5a3d}
+.k-flower .cg{color:#8b2c4a}
+.k-pi .cg{color:#6a5a48}
+.r-hong .cg{color:#b3261e}.r-cheong .cg{color:#1f3f7a}.r-cho .cg{color:#4a6b2a}
+.card.dim{filter:grayscale(1) brightness(.6)}
+.card.sel{transform:translateY(-9px);box-shadow:0 0 0 2px var(--gold),0 10px 22px rgba(194,164,106,.45)}
+.pinfo{text-align:center;font-size:13px;color:var(--dim);margin-bottom:6px}
+
+/* ---------- 모달 ---------- */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:40;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.mbox{background:#141113;border:1px solid #4a3f33;padding:24px 20px;max-width:440px;width:100%;max-height:85vh;overflow-y:auto;text-align:center}
+.mbox h3,.mbox h2{margin:0 0 16px;color:var(--gold);letter-spacing:.2em;font-weight:600}
+.mbox h2{color:#d88;font-size:24px}
+.mbox p{line-height:1.8;color:var(--ink)}
+.item{text-align:left;border-bottom:1px solid #2e2829;padding:12px 2px}
+.item b{color:var(--paper)}.item div{font-size:14px;color:var(--dim);line-height:1.7;margin-top:4px}
+.mbox .btn{margin-top:14px}
+
+/* ---------- 레이드 ---------- */
+#raid{display:none;position:fixed;inset:0;z-index:50;flex-direction:column;background:radial-gradient(ellipse at 50% 55%,#1f0d24 0%,#070407 70%)}
+#raid.on{display:flex}
+.rhud{padding:12px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #2b1830;background:rgba(0,0,0,.4)}
+.rhud .rt{flex:1;color:#c58ad6;letter-spacing:.15em;font-size:14px}
+.pbar{height:4px;background:#2a1630;margin:0 16px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#7a2a9a,#d16fe8);width:0;transition:width .2s}
+.arena{flex:1;position:relative;overflow:hidden;touch-action:none}
+.arena::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.7))}
+.tent{position:absolute;width:70px;height:96px;transform:translate(-50%,-50%);animation:pop .25s ease-out;z-index:2}
+.tent svg{width:100%;height:100%;filter:drop-shadow(0 0 7px #7b2a9e);animation:wig .9s ease-in-out infinite alternate;transform-origin:50% 100%}
+.tent .lb{position:absolute;bottom:-6px;left:10px;right:10px;height:3px;background:#d16fe8;transform-origin:left;animation:shrink linear forwards}
+@keyframes pop{from{transform:translate(-50%,-30%) scale(.2);opacity:0}}
+@keyframes wig{from{transform:rotate(-9deg)}to{transform:rotate(9deg) scaleY(1.06)}}
+@keyframes shrink{to{transform:scaleX(0);background:#ff3b3b}}
+.tent.dead{animation:die .35s forwards;pointer-events:none}
+@keyframes die{to{transform:translate(-50%,-50%) scale(1.5);opacity:0;filter:brightness(4)}}
+.tent.strike{animation:strike .3s forwards;pointer-events:none}
+@keyframes strike{to{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+.boss{position:absolute;left:50%;top:46%;width:150px;height:150px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 45%,#3b1042 0,#090309 62%);box-shadow:0 0 50px #5b1a72,inset 0 0 30px #000;animation:pulse 1.5s ease-in-out infinite;z-index:1;display:flex;align-items:center;justify-content:center}
+.boss .eye{width:46px;height:20px;border-radius:50%;background:radial-gradient(circle,#ff4d4d 0,#7a0f0f 55%,#200 100%);box-shadow:0 0 20px #f33}
+.boss.hit{animation:bhit .18s}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.07)}}
+@keyframes bhit{50%{transform:translate(-50%,-50%) scale(.9);filter:brightness(2.2)}}
+.float{position:absolute;color:#ffd08a;font-size:14px;pointer-events:none;animation:flt 1.2s forwards;z-index:3;white-space:nowrap;transform:translateX(-50%)}
+@keyframes flt{to{transform:translate(-50%,-40px);opacity:0}}
+.rpanel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:5;background:rgba(5,2,6,.82)}
+.rpanel h2{color:#d16fe8;letter-spacing:.25em;margin:0 0 18px;font-weight:900}
+.rpanel p{max-width:420px;line-height:1.85;margin:0 0 12px}
+.rpanel .say{text-align:left;max-width:420px;width:100%;margin-bottom:12px}
+#hurtfx{position:fixed;inset:0;background:rgba(170,20,30,.45);opacity:0;pointer-events:none;z-index:60}
+#hurtfx.go{animation:flash .4s}
+@keyframes flash{30%{opacity:1}}
+.shake{animation:shk .35s}
+@keyframes shk{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#1b1618;border:1px solid var(--gold);color:var(--paper);padding:10px 18px;font-size:14px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="title" class="screen on">
+  <div class="petals" id="petals"></div>
+  <div class="bigbg">繼承</div>
+  <div class="tbox">
+    <div class="pre">CRYPTBOUND</div>
+    <h1>계승</h1>
+    <div class="sub">나비관의 시련</div>
+    <button class="btn" id="bStart">게임 시작</button>
+    <button class="btn ghost" id="bCont" style="display:none">이어하기</button>
+  </div>
+  <div class="foot">터치로 진행합니다 · 배경음악이 있습니다 (인터넷 연결 필요)</div>
+</div>
+
+<div id="game" class="screen">
+  <div id="top">
+    <div id="room"></div>
+    <div id="hp"></div>
+    <button id="bInv">소지품</button>
+    <button id="bSnd">♪</button>
+  </div>
+  <div id="main"><div id="text"></div><div id="choices"></div></div>
+</div>
+
+<div id="inv" class="modal"><div class="mbox"><h3>소지품</h3><div id="invList"></div><button class="btn" id="bInvClose">닫기</button></div></div>
+<div id="over" class="modal"><div class="mbox"><h2>나비가 떨어졌다</h2><p>국화 냄새가 멀어진다.<br>검은 것들이 당신을 덮는다.</p><button class="btn" id="bRetry">마지막 기억에서 다시</button><br><button class="btn ghost" id="bOverTitle">처음으로</button></div></div>
+<div id="raid"></div>
+<div id="ytwrap" style="position:fixed;left:-400px;top:0;width:200px;height:120px;opacity:0;pointer-events:none"><div id="yt"></div></div>
+<div id="hurtfx"></div>
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   계승 — 크립트바운드 · 나비관의 시련
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const SAVE_KEY='gyeseung_save_v1';
+const say=(s,t)=>({s,t}), sys=t=>({sys:t}), ins=t=>({ins:t}), bad=t=>({bad:t});
+const ORD=['','첫 번째','두 번째','세 번째','네 번째','다섯 번째'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const BF='<svg viewBox="0 0 24 18" width="17" height="13"><path d="M12 9C8 0 0 0 1 6c1 4 7 4 11 3-4 2-9 6-6 8 3 1 5-4 6-8 1 4 3 9 6 8 3-2-2-6-6-8 4 1 10 1 11-3 1-6-7-6-11 3z" fill="currentColor"/></svg>';
+
+let st=null, checkpoint=null, puzzleOrder=[], selected=new Set();
+
+/* ---------- 소지품 ---------- */
+const ITEMS={
+  brooch:{name:'나비 브로치',desc:'고인이 달고 있던 브로치. 로잘리가 건네주었다. 아무 힘도 없다. 아마도.'},
+  cheongdan:{name:'청단 띠패',desc:'6월 모란의 청단 패. 뒷면에 먹으로 쓴 글씨 — 「푸른 띠는 셋. 나비의 달, 술잔의 달, 사슴의 달.」'},
+  mirror:{name:'달 거울',desc:'공산의 보름달이 새겨진 손거울. 뒷면에 새긴 글 — 「다섯 마리 새는 세 장에 깃든다. 둘째 달, 넷째 달, 여덟째 달.」'},
+  feathers:{name:'깃털 세 장',desc:'꾀꼬리, 두견새, 기러기의 깃털. 고도리. 지니고 있으면 몸이 가볍다. (레이드에서 촉수가 조금 더 늦게 덮친다)'},
+  knot:{name:'푸른 매듭',desc:'청단을 풀고 남은 매듭. 손목에 감으면 숨이 고르다. (최대 체력 +1)'}
+};
+
+/* ---------- 화투패 ---------- */
+const KIND={gw:'광',yeol:'열끗',tti:'띠',flower:'꽃',pi:'피'};
+const C=(id,m,g,n,k,r)=>({id,m,g,n,k,r});
+const R1=[C('f1',0,'松','소나무','flower'),C('f2',0,'梅','매화','flower'),C('f3',0,'櫻','벚꽃','flower'),C('f4',0,'藤','검은 싸리','flower'),C('f5',0,'菖','창포','flower'),C('f6',0,'牡','모란','flower'),C('f7',0,'萩','붉은 싸리','flower'),C('f8',0,'芒','억새','flower'),C('f9',0,'菊','국화','flower'),C('f10',0,'楓','단풍','flower'),C('f11',0,'桐','오동','flower'),C('f12',0,'柳','버들','flower')];
+const R2=[C('g1',1,'鶴','송학','gw'),C('g3',3,'幕','벚꽃 장막','gw'),C('g8',8,'月','공산 명월','gw'),C('g11',11,'鳳','오동 봉황','gw'),C('g12',12,'雨','비 · 우산 사내','gw'),C('y2',2,'鶯','매조 꾀꼬리','yeol'),C('y6',6,'蝶','모란 나비','yeol'),C('y9',9,'盃','국화 술잔','yeol')];
+const R3=[C('a2',2,'鶯','꾀꼬리','yeol'),C('a4',4,'鵑','두견새','yeol'),C('a8',8,'雁','기러기 떼','yeol'),C('a1',1,'鶴','학','gw'),C('a12',12,'燕','제비','yeol'),C('a11',11,'鳳','봉황','gw')];
+const R4=[1,2,3,4,5,6,7,9,10,12].map(m=>C('t'+m,m,'帶',m+'월 띠','tti','dark'));
+const R5=[C('b1',6,'蝶','모란 열끗','yeol'),C('b2',6,'帶','모란 띠','tti','cheong'),C('b3',6,'牡','모란 피','pi'),C('b4',6,'牡','모란 피','pi'),C('b5',9,'盃','국화 열끗','yeol'),C('b6',10,'鹿','단풍 열끗','yeol')];
+function cardHTML(c){
+  const dim=c.r==='dark';
+  return `<div class="card k-${c.k} ${c.r&&!dim?'r-'+c.r:''} ${dim?'dim':''}" data-id="${c.id}">
+    ${c.m?`<div class="cm">${c.m}月</div>`:''}<div class="ck">${KIND[c.k]}</div>
+    <div class="cg">${c.g}</div><div class="cn">${c.n}</div></div>`;
+}
+
+/* ---------- 장면 ---------- */
+const LOOK_POOL=[
+  ['회랑 벽에 역대 나비관 주인들의 초상이 걸려 있다. 모두 같은 나비 브로치를 달고 있다.','마지막 액자만 검은 천으로 덮여 있다. 천 아래 모서리가 젖어 있다.'],
+  ['뮤티드 한 명이 지나가다 멈춰 선다. 혀 없는 입을 꾹 다문 채 종이쪽지를 내민다.',ins('「밤에 지하 배수로 근처에 가지 마십시오.」'),'고개를 들었을 때, 사용인은 이미 없다.'],
+  ['국화 향 사이로 바닷물 비린내 같은 것이 스민다.','바닥 틈새가 젖어 있다. 손가락을 대자 — 검고, 미지근하다.'],
+  ['멀리서 현악 사중주가 들린다.','장례 중에도 나비관의 VIP 응접실은 닫히지 않는다. 죽은 자를 보내는 것과 산 자를 대접하는 것. 나비관은 원래 그 두 가지를 한다.'],
+  ['기둥마다 오령관의 문장이 새겨져 있다. 제비, 두루미, 사슴, 나비, 멧돼지.','문득 깨닫는다. 전부 화투패 속 짐승들이다.'],
+  ['어디선가 화투패를 섞는 소리가 난다. 착, 착, 착.','돌아보면 아무도 없다.']
+];
+const ROSA_HINT=[
+  '칸 님은 답을 안 주시죠. 저는 입회인이 아니니까 조금은 괜찮겠죠? 화투는 열두 달의 책이에요. 나비가 몇 월에 사는지도 모르면서 나비관 주인이 되겠다고 하시면… 조금 웃길 것 같네요.',
+  '빛나는 패는 다섯 장이죠. 그런데 비 맞은 사내를 끝까지 빛이라고 불러 주는 사람은 드물어요. 사람도 그렇잖아요?',
+  '"고도리"가 무슨 뜻인지 아세요? 모르셔도 괜찮아요. 주머니에 든 물건은 읽으시겠죠?',
+  '그 방은 어둡다고 들었어요. 눈이 쓸모없을 땐 기억을 쓰셔야죠. 첫 번째 방에서 받은 걸 벌써 잊으신 건 아니죠?',
+  '마지막 방이에요. 호접은 나비관이 무엇을 하는 곳인지 묻는대요. 저는 일곱 살 때 같은 질문을 받았답니다. 사슴관 것으로요.'
+];
+
+const S={
+/* ----- 도입 ----- */
+i1:{room:'나비관 지하 의례실',text:[
+  '나비관의 계승자가 죽었다.',
+  'S시의 밤은 평소처럼 밝았고, 노아 가문의 저택은 평소처럼 조용했다. 달라진 것은 하나. 나비관 지하 의례실에 흰 국화가 쌓이기 시작했다는 것.',
+  '혀 없는 사용인들 — 뮤티드 — 이 소리 없이 향을 갈았다.',
+  '그리고 당신은, 관 앞에 서 있다.'],
+  choices:[{t:'관 속을 내려다본다',go:'i1b'},{t:'뒤에서 들려오는 발소리에 돌아본다',go:'i2'}]},
+i1b:{room:'나비관 지하 의례실',text:[
+  '관 속의 얼굴은 잠든 것처럼 평온하다. 너무 평온하다.',
+  '접힌 손 사이로 무언가가 쥐여 있었던 자국이 남아 있다. 직사각형. 화투패 한 장 크기.',
+  '누군가 이미 그것을 가져갔다.'],
+  choices:[{t:'뒤에서 들려오는 발소리에 돌아본다',go:'i2'}]},
+i2:{room:'나비관 지하 의례실',text:[
+  '관 옆에 서 있던 뮤티드 하나가 다가온다. 나비관의 사용인. 혀가 없는 입은 굳게 닫혀 있다.',
+  '그가 가슴의 나비 브로치를 떼어 당신의 손에 쥐여 준다. 그리고 작은 종이를 내민다.',
+  ins('「고인께서 마지막으로 남기신 이름이 당신이었습니다.」'),
+  '뮤티드는 깊이 고개를 숙이고 물러난다.',
+  say('???','어머, 벌써 받으셨네요. 그 아이들은 일이 빠르답니다.')],
+  enter:st=>gain('brooch'),
+  choices:[{t:'목소리 쪽으로 돌아본다',go:'i2a'}]},
+i2a:{room:'나비관 지하 의례실',text:[
+  '단정한 검은 상복의 여자가 의례실 입구에서 미소 짓고 있다. 머리에 꽂은 단풍잎 모양 핀. 사슴관의 문장이다.',
+  say('로잘리','사슴관의 로잘리예요. 조문 왔다가, 겸사겸사 후보님 얼굴도 보러 왔답니다.'),
+  '일곱 살에 사슴관을 물려받아, 그 뒤로 사슴관의 모든 식솔을 이끌어 왔다는 여자. 나이에 비해 눈이 너무 오래 산 사람의 것이다.',
+  say('로잘리','나비관은 주인 없이 사흘을 버티지 못해요. 장례는 멈추지 않고, 손님은 기다려 주지 않으니까요.'),
+  say('로잘리','그러니 서둘러 주세요. 아, 물론 — 서두르다 죽으시면 그것도 곤란하고요.')],
+  choices:[{t:'"왜 하필 나입니까?"',go:'i2b'},{t:'"시련은 어떻게 진행됩니까?"',go:'i3'}]},
+i2b:{room:'나비관 지하 의례실',text:[
+  say('로잘리','그건 고인만 아시겠죠.'),
+  say('로잘리','다만 이름이 남았다고 관이 당신 것이 되는 건 아니에요. 주인을 정하는 건 유물이거든요. 유물은 유언장을 읽지 않는답니다.')],
+  choices:[{t:'"유물이요?"',go:'i3'}]},
+i3:{room:'나비관 지하 의례실',text:[
+  '관 뒤의 어둠에서 낮은 목소리가 들린다.',
+  say('???','그 이야기는 내가 하지.'),
+  '지팡이를 짚은 쉰 줄의 남자가 걸어 나온다. 희끗한 머리, 흐트러짐 없는 정장. 걸음마다 무게가 실린다.',
+  say('로잘리','칸 님. 이번 시련의 입회인이세요. "아버지"를 가장 오래 곁에서 모셔 온 분이시죠.'),
+  say('칸','칸일세. 자네가 고인이 남긴 이름이로군.'),
+  say('칸','나비관의 유물 「호접」은 아직 누구의 손도 허락하지 않았네. 다섯 개의 방, 다섯 개의 수수께끼. 모두 화투패에서 나온 문제지. 다섯 번째 방에 닿은 자만이 유물 앞에 설 수 있네.'),
+  say('칸','입회인은 답을 주지 않네. 지켜볼 뿐이지. "아버지"께서 살아 계셨다면 그리하라 하셨을 걸세.'),
+  '그때, 의례실 문이 크게 열린다.',
+  say('세르팡','이분이 후보예요? 반가워요. 생각보다 평범해 보이지만, 겉만 보고 알 수는 없죠.'),
+  '젊은 남자가 거침없이 걸어 들어온다. 멧돼지관의 새 주인, 세르팡. 석 달 전 관을 물려받았고, 상속자들 가운데 유일하게 "아버지"의 직계 혈연으로 인정받은 사람.',
+  say('세르팡','요즘 저택 아래가 시끄러워요. 검은 것들이 나오거든요. 운 나쁘면 만날 거예요.'),
+  say('세르팡','만나면 겁먹지 말고 그냥 베요. 생각보다 약하거든요. 적어도 저한테는요.')],
+  choices:[{t:'"검은 것들?"',go:'i3a'},{t:'"시작하겠습니다."',go:'i4'}]},
+i3a:{room:'나비관 지하 의례실',text:[
+  say('세르팡','촉수 달린 것들이요. "아버지"께서 떠나신 뒤로 부쩍 늘었죠. 처음 들으면 놀랄 만해요.'),
+  say('칸','고인의 사인과 관계가 있는지는 아직 아무도 모르네. 적어도 — 공식적으로는.'),
+  '칸은 "공식적으로는"이라는 말을 아주 조금 길게 발음했다.'],
+  choices:[{t:'"시작하겠습니다."',go:'i4'}]},
+i4:{room:'시련의 회랑 입구',text:[
+  '회랑 입구. 두 사람이 기다리고 있다.',
+  '벽 앞에 선 남자는 수첩에 무언가를 적고 있다. 두루미관의 주인, 체이슨. 고개도 들지 않은 채 당신을 위아래로 훑는 눈이 이상할 만큼 날카롭다.',
+  say('체이슨','후보입니까. 이름은 이미 확인했습니다. 인사는 생략하죠.'),
+  say('체이슨','고인의 사망 경위는 제가 조사 중입니다. 시련 도중 이상한 걸 보면 보고하십시오. 확인 안 된 추측은 빼고요.'),
+  '그 옆, 다리를 꼬고 앉아 있던 남자가 유쾌하게 손을 든다. 가문 사람 특유의 무게가 없다. 대신 허리 양쪽에 묵직한 리볼버가 한 자루씩 걸려 있다. 회계사가 차고 다닐 물건은 아니다.',
+  say('클레스','자네가 그 후보인가? 반갑네. 클레스일세. "아버지"가 돌아가신 뒤로 이 집 장부를 들여다보러 온 회계 감시관이지.'),
+  say('클레스','체이슨, 인사가 너무 짧지 않나? 겁먹겠네.'),
+  say('체이슨','클레스, 쓸데없는 말 늘리지 마십시오. 후보 시간은 공짜가 아닙니다.'),
+  say('클레스','이 친구는 예나 지금이나 이렇다네. 신경 쓰지 말게.'),
+  '두 사람은 오래 알고 지낸 사이처럼 보인다. 이 저택에서 서로 이름만 부르는 사람은 처음 본다.',
+  say('클레스','아, 이건 신경 쓰지 말게. 매그넘 44구경일세. 이 집 장부를 보다 보면 숫자 말고도 튀어나오는 게 많거든.'),
+  sys('위쪽의 [소지품]에서 얻은 물건을 볼 수 있습니다. 물건에 적힌 글이 다른 수수께끼의 힌트가 됩니다.')],
+  choices:[{t:'시련의 회랑으로 들어간다',go:'hub',cls:'main',act:st=>{st.flags.introDone=1}}]},
+
+/* ----- 회랑 ----- */
+hub:{room:'시련의 회랑',checkpoint:true,
+  text:st=>{
+    const msg=['첫 번째 문이 기다리고 있다. 문고리에 솔잎 한 가닥이 걸려 있다.','두 번째 문 틈으로 희미한 불빛이 샌다.','세 번째 문 너머에서 새 우는 소리가 들린다.','네 번째 문은 유난히 차갑다. 손을 대면 서리가 묻어난다.','다섯 번째 문. 나비 한 마리가 새겨져 있다. 날개가 — 아주 조금 — 움직인 것 같다.'];
+    return ['시련의 회랑. 검은 대리석 위로 흰 국화 꽃잎이 흩어져 있다. 벽을 따라 다섯 개의 문.',msg[Math.min(st.cleared,4)]];
+  },
+  revisit:st=>{
+    const msg=['첫 번째 문이 기다리고 있다.','두 번째 문 틈으로 불빛이 샌다.','세 번째 문 너머에서 새 우는 소리.','네 번째 문에 서리가 앉아 있다.','다섯 번째 문의 나비가 당신을 본다.'];
+    return ['시련의 회랑. 국화 꽃잎, 대리석, 다섯 개의 문.',msg[Math.min(st.cleared,4)]];
+  },
+  choices:[1,2,3,4,5].map(n=>({
+    t:st=>n<=st.cleared?`${ORD[n]} 방 — 통과함`:n>st.cleared+1?`${ORD[n]} 방 — 잠겨 있다`:`${ORD[n]} 방의 문을 연다`,
+    go:n===5?'r5pre':'r'+n, dis:st=>n<=st.cleared||n>st.cleared+1, cls:'main'
+  })).concat([
+    {t:'회랑을 둘러본다',go:'look',explore:true},
+    {t:'로잘리를 찾아간다',go:'rosa'}
+  ])},
+look:{room:'시련의 회랑',enter:st=>{let i;do{i=Math.floor(Math.random()*LOOK_POOL.length)}while(i===st.lastLook&&LOOK_POOL.length>1);st.lastLook=i},
+  text:st=>LOOK_POOL[st.lastLook], choices:[{t:'회랑 가운데로 돌아간다',go:'hub'}]},
+rosa:{room:'회랑 끝 응접실',
+  enter:st=>{const k='heal'+st.cleared;st.tmpHeal=false;if(!st.flags[k]&&st.hp<st.maxHp){st.flags[k]=1;st.hp=st.maxHp;st.tmpHeal=true}},
+  text:st=>{
+    const a=['회랑 끝 작은 응접실. 사슴관의 로잘리가 찻잔 두 개를 내려놓는다.',say('로잘리',ROSA_HINT[Math.min(st.cleared,4)])];
+    if(st.tmpHeal)a.push('로잘리가 사슴관의 고약을 꺼내 당신의 상처에 발라 준다. 손길은 다정한데, 꽤 아프다.',say('로잘리','저는 입회인이 아니니까, 후보를 치료해도 아무도 뭐라 안 하겠죠. 칸 님 빼고는요.'),sys('체력이 모두 회복되었습니다. (방을 하나 통과할 때마다 한 번)'));
+    return a;},
+  choices:[{t:'"고인은 어떤 분이었습니까?"',go:'rosa2'},{t:'"다른 관 주인들은 어떤 사람들입니까?"',go:'rosa3'},{t:'회랑으로 돌아간다',go:'hub'}]},
+rosa2:{room:'회랑 끝 응접실',text:[
+  say('로잘리','손님 앞에서는 한 번도 웃음을 잃지 않으셨어요. 그리고 관 앞에서는 한 번도 웃지 않으셨죠.'),
+  say('로잘리','"보내는 일은 대접하는 일보다 어렵다." 자주 하시던 말씀이에요.'),
+  say('로잘리','…그래서 그렇게 빨리 보내지신 걸지도 모르겠네요.'),
+  '그녀는 웃으며 차를 마신다. 농담이었는지는 알 수 없다.'],
+  choices:[{t:'회랑으로 돌아간다',go:'hub'}]},
+rosa3:{room:'회랑 끝 응접실',text:[
+  say('로잘리','칸 님은 "아버지"와 가장 오래 함께하신 분이에요. 지금도 "아버지" 이야기를 하실 땐 꼭 존대를 하시죠. 그분 앞에 서면 저도 일곱 살로 돌아간 기분이 든답니다. 좋은 뜻은 아니에요.'),
+  say('로잘리','세르팡 님은 자신감이 넘치시죠. 친절하긴 한데, 늘 한 계단 위에서 내려다보면서 친절하시죠. 석 달 만에 그렇게 되기는 쉽지 않은데. 피가 증명해 주니까 그런가 봐요.'),
+  say('로잘리','체이슨 님은 무례해 보이지만, 그냥 정확한 분이에요. 쓸데없는 말에 시간을 안 쓰시는 거죠. 저도 좀 배워야 하는데.'),
+  say('로잘리','클레스 님은 체이슨 님과 예전부터 아는 사이래요. 이 집에서 서로 이름만 부르는 건 그 두 분뿐이에요.'),
+  say('로잘리','그리고 클레스 님은… 바깥사람이에요. 바깥사람이 이 집 장부를 본다는 게 무슨 뜻인지, 다들 아직 모르는 척하고 있답니다.')],
+  choices:[{t:'회랑으로 돌아간다',go:'hub'}]},
+
+/* ----- 첫 번째 방 ----- */
+r1:{room:'첫 번째 방 — 열두 달',checkpoint:true,
+  text:['첫 번째 방 — 열두 달의 방.','둥근 방이다. 벽을 따라 열두 개의 벽감이 시계처럼 놓여 있다. 벽감마다 말라붙은 꽃이 한 송이씩.','여섯 번째 칸만 비어 있다.'],
+  revisit:['열두 개의 벽감. 여섯 번째 칸이 비어 있다.'],
+  choices:[{t:'벽감을 하나씩 살펴본다',go:'r1look',explore:true},{t:'바닥에 새겨진 글귀를 읽는다',go:'r1ins',explore:true},{t:'수수께끼에 도전한다',go:'r1p',cls:'main'},{t:'회랑으로 돌아간다',go:'hub'}]},
+r1look:{room:'첫 번째 방 — 열두 달',text:['벽감을 차례로 들여다본다.','솔잎. 매화. 벚꽃. 검은 싸리. 창포. — 빈칸 —. 붉은 싸리. 억새. 국화. 단풍. 오동잎. 비에 젖은 버들가지.','화투의 열두 달, 그 순서 그대로다.'],choices:[{t:'물러선다',go:'r1'}]},
+r1ins:{room:'첫 번째 방 — 열두 달',text:['바닥 한가운데, 원 안에 새겨진 글.',ins('「날개가 쉬어 가는 꽃.<br>그 꽃이 피는 달의 자리를 채워라.」')],choices:[{t:'물러선다',go:'r1'}]},
+r1p:{room:'첫 번째 방 — 열두 달',text:[ins('「날개가 쉬어 가는 꽃을 바쳐라.」'),'벽감 앞에 꽃 열두 송이가 놓인다. 하나를 골라 빈칸에 올려야 한다.'],
+  puzzle:{cards:R1,pick:1,answer:['f6'],success:'r1ok',fail:'벽감이 꽃을 뱉어낸다. 마른 꽃잎이 칼날처럼 손등을 긋는다.',onSuccess:st=>{gain('cheongdan')}},
+  choices:[{t:'아직은 — 물러선다',go:'r1'}]},
+r1ok:{room:'첫 번째 방 — 열두 달',enter:st=>clearRoom(1),text:[
+  '모란을 빈 벽감에 올려놓는다.','열한 송이의 꽃이 일제히 바스러져 재가 된다. 모란만이, 막 핀 것처럼 붉다.','빈 벽감 안쪽 벽이 밀려나고, 패 한 장이 떨어진다.',
+  sys('「청단 띠패」를 얻었습니다. 뒷면에 무언가 쓰여 있습니다.')],
+  choices:[{t:'회랑으로 돌아간다',go:'hub'}]},
+
+/* ----- 두 번째 방 ----- */
+r2:{room:'두 번째 방 — 다섯 빛',checkpoint:true,
+  text:['두 번째 방 — 다섯 빛의 방.','천장이 끝없이 높다. 바닥에 등잔대 다섯 개가 오각형으로 놓여 있다. 그중 하나는 발목 높이의 물에 잠겨 있다.','가운데 탁자 위에 화투패 여덟 장이 엎어져 있다.'],
+  revisit:['다섯 개의 등잔대. 하나는 물에 잠겨 있다. 탁자 위의 여덟 장.'],
+  choices:[{t:'물에 잠긴 등잔대를 살펴본다',go:'r2look',explore:true},{t:'탁자에 새겨진 글귀를 읽는다',go:'r2ins',explore:true},{t:'수수께끼에 도전한다',go:'r2p',cls:'main'},{t:'회랑으로 돌아간다',go:'hub'}]},
+r2look:{room:'두 번째 방 — 다섯 빛',text:['물에 잠긴 등잔대 받침에 그림이 새겨져 있다.','버들 아래, 우산을 쓴 사내. 발치에는 개구리 한 마리. 사내의 얼굴은 비에 지워져 보이지 않는다.','아무리 불을 붙여도 붙지 않을 것 같다.'],choices:[{t:'물러선다',go:'r2'}]},
+r2ins:{room:'두 번째 방 — 다섯 빛',text:[ins('「빛은 다섯이나, 젖은 빛은 셈하지 않는다.<br>마른 빛 넷을 밝혀라.」')],choices:[{t:'물러선다',go:'r2'}]},
+r2p:{room:'두 번째 방 — 다섯 빛',text:[ins('「마른 빛 넷을 밝혀라.」'),'여덟 장의 패를 뒤집는다. 네 장을 골라 네 개의 마른 등잔에 올려야 한다.'],
+  puzzle:{cards:R2,pick:4,answer:['g1','g3','g8','g11'],success:'r2ok',fail:'등잔이 검게 타오른다. 뜨거운 그을음이 폐를 찌른다.',onSuccess:st=>{gain('mirror')}},
+  choices:[{t:'아직은 — 물러선다',go:'r2'}]},
+r2ok:{room:'두 번째 방 — 다섯 빛',enter:st=>clearRoom(2),text:[
+  '학, 장막, 달, 봉황. 네 장을 올리자 네 개의 등잔에 차례로 불이 붙는다.','다섯 번째, 물에 잠긴 등잔대에서 거품이 올라온다. 수면 위로 떠오른 것은 둥근 손거울.','거울 속 달이 당신이 아닌 무언가를 비추다가 — 당신의 얼굴로 돌아온다.',
+  sys('「달 거울」을 얻었습니다.')],
+  choices:[{t:'회랑으로 돌아간다',go:'hub'}]},
+
+/* ----- 세 번째 방 ----- */
+r3:{room:'세 번째 방 — 새장',checkpoint:true,
+  text:['세 번째 방 — 새장의 방.','천장에서 새장 여섯 개가 쇠사슬에 매달려 흔들린다. 새장마다 화투패가 한 장씩 갇혀 있다.','패 속의 새들이 — 분명히 — 날갯짓을 한다.'],
+  revisit:['흔들리는 새장 여섯 개. 패 속의 새들이 날갯짓을 한다.'],
+  choices:[{t:'새장들을 올려다본다',go:'r3look',explore:true},{t:'바닥의 글귀를 읽는다',go:'r3ins',explore:true},{t:'수수께끼에 도전한다',go:'r3p',cls:'main'},{t:'회랑으로 돌아간다',go:'hub'}]},
+r3look:{room:'세 번째 방 — 새장',text:['학, 꾀꼬리, 두견새, 기러기 떼, 제비, 봉황.','여섯 개의 자물쇠 가운데 녹슨 것은 셋뿐이다. 열릴 수 있는 문도 셋뿐이라는 듯.'],choices:[{t:'물러선다',go:'r3'}]},
+r3ins:{room:'세 번째 방 — 새장',text:[ins('「학은 빛이 되었고, 제비는 비에 젖었으며,<br>봉황은 오동을 떠나지 않는다.<br>다섯 마리를 셋으로 풀어 주어라.」')],choices:[{t:'물러선다',go:'r3'}]},
+r3p:{room:'세 번째 방 — 새장',text:[ins('「다섯 마리를 셋으로 풀어 주어라.」'),'세 개의 새장을 골라 열어야 한다.'],
+  puzzle:{cards:R3,pick:3,answer:['a2','a4','a8'],success:'r3ok',fail:'잘못 연 새장에서 새가 아닌 것이 튀어나와 얼굴을 할퀸다.',onSuccess:st=>{gain('feathers')}},
+  choices:[{t:'아직은 — 물러선다',go:'r3'}]},
+r3ok:{room:'세 번째 방 — 새장',enter:st=>clearRoom(3),text:[
+  '꾀꼬리 한 마리, 두견새 한 마리, 기러기 세 마리. 다섯 마리의 새가 패에서 빠져나와 방을 한 바퀴 돈다.','깃털 세 장이 손바닥 위로 떨어진다.',
+  sys('「깃털 세 장」을 얻었습니다.'),
+  '그런데 — 남은 세 개의 새장이 덜컹거리기 시작한다.'],
+  choices:[{t:'방을 빠져나간다',go:'after3',raid:'story3',cls:'main'}]},
+after3:{room:'시련의 회랑',checkpoint:true,enter:st=>{st.flags.ally=1},text:[
+  '회랑에 검은 체액과 탄피가 흩어져 있다. 클레스가 리볼버 두 자루의 실린더를 털어 내고 콧노래를 부르며 새 탄을 채운다.',
+  say('클레스','열둘에 열하나. 나쁘지 않군. 자네도 꽤 베더군그래.'),
+  '세르팡이 회랑 기둥에 기대 팔짱을 끼고 있다. 처음부터 거기 있었던 것 같다.',
+  say('세르팡','살아 있네요. 솔직히 조금 걱정했어요. 아주 조금요.'),
+  '체이슨이 쪼그려 앉아 체액을 시료병에 담는다. 수첩에 시각을 적는다.',
+  say('체이슨','세 번째 방 직후. 출현 위치는 시련의 방 문 앞. 배수로 쪽 흔적 없음.'),
+  say('체이슨','결론부터 말하죠. 이건 기어 올라온 게 아닙니다. 누가 문을 열어 준 겁니다.'),
+  say('세르팡','무례하네요, 체이슨 님. 여기 있는 누군가를 의심한다는 거예요?'),
+  say('체이슨','아직 아무도 안 의심합니다. 증거가 없으니까요. 전원 용의선상에 있을 뿐입니다.'),
+  say('세르팡','그럼 저도 용의자네요. 영광이에요.'),
+  say('세르팡','후보님, 남은 방도 무사히 지나가요. 기대는… 조금 해 볼게요.'),
+  '세르팡이 가볍게 손을 흔들고 회랑을 떠난다. 클레스가 총을 홀스터에 꽂으며 웃는다.',
+  say('클레스','체이슨, 자네 때문에 멧돼지관 도련님이 삐졌네.'),
+  say('체이슨','클레스, 당신이야말로 회랑에서 총을 스물네 발이나 쐈습니다. 보고서에 쓸 겁니다.'),
+  say('클레스','하하! 마음대로 하게. 자네, 남은 방도 같이 가 주지. 장부 볼 사람이 죽으면 내가 곤란하거든.'),
+  sys('클레스가 동행합니다. 이제 레이드에서 클레스가 쌍권총으로 촉수를 쏘아 떨어뜨립니다.')],
+  choices:[{t:'회랑 가운데로 간다',go:'hub'}]},
+
+/* ----- 네 번째 방 ----- */
+r4:{room:'네 번째 방 — 띠',checkpoint:true,
+  text:['네 번째 방 — 띠의 방.','좁고 긴 방. 끝의 철문에 세 겹의 매듭이 묶여 있다.','그리고 — 어둡다. 등잔 하나 없다. 벽에 걸린 패 열 장이 겨우 윤곽만 보인다.'],
+  revisit:['어두운 방. 철문의 세 겹 매듭. 벽의 패 열 장.'],
+  choices:[{t:'철문의 매듭을 더듬어 본다',go:'r4look',explore:true},{t:'문에 새겨진 글귀를 읽는다',go:'r4ins',explore:true},{t:'수수께끼에 도전한다',go:'r4p',cls:'main'},{t:'회랑으로 돌아간다',go:'hub'}]},
+r4look:{room:'네 번째 방 — 띠',text:['매듭은 세 가닥이다. 하나는 글씨가 쓰인 비단 같고, 하나는 짧고 거칠고, 하나는 매끈하고 무겁다.','색은 보이지 않는다. 달 거울을 비춰 보아도 회색뿐이다.','이 방에서는 눈이 아니라 기억으로 풀어야 한다.'],choices:[{t:'물러선다',go:'r4'}]},
+r4ins:{room:'네 번째 방 — 띠',text:[ins('「붉은 띠는 시를 적고, 풀빛 띠는 말이 없다.<br>너는 푸른 것을 풀어라.<br>세 장, 하나도 틀림없이.」')],choices:[{t:'물러선다',go:'r4'}]},
+r4p:{room:'네 번째 방 — 띠',text:[ins('「푸른 것을 풀어라. 세 장.」'),'어둠 속에서 달 표시만 겨우 읽힌다. 띠의 색은 보이지 않는다.'],
+  puzzle:{cards:R4,pick:3,answer:['t6','t9','t10'],success:'r4ok',fail:'틀린 매듭이 뱀처럼 손목을 조인다. 뼈가 삐걱거린다.',onSuccess:st=>{gain('knot')}},
+  choices:[{t:'아직은 — 물러선다',go:'r4'}]},
+r4ok:{room:'네 번째 방 — 띠',enter:st=>clearRoom(4),text:[
+  '나비의 달, 술잔의 달, 사슴의 달.','세 장을 떼어 내자 푸른빛이 방에 스며든다. 매듭 하나가 스르르 풀려 손목에 감긴다.','철문 너머로 계단이 보인다. 아래로, 아래로.',
+  '언제 왔는지, 체이슨이 입구에 서 있다.',
+  say('체이슨','예상보다 빠르군요. 보고할 게 하나 있습니다.'),
+  say('체이슨','고인의 손에 패 한 장이 쥐여 있었습니다. 검시 전에 누군가 빼 갔고요. 그 패는 지금 제가 회수해 두었습니다.'),
+  say('체이슨','무슨 패인지는 시련이 끝나면 말하죠. 후보 상태에서 들을 정보가 아닙니다.'),
+  '뒤에서 클레스의 웃음소리가 들린다.',
+  say('클레스','깐깐하기는, 체이슨. 자네, 저 친구 말투에 상처받지 말게. 원래 저렇다네.'),
+  say('체이슨','클레스, 당신 말투보다는 낫습니다.'),
+  sys('「푸른 매듭」을 얻었습니다. 최대 체력이 1 늘었습니다.')],
+  choices:[{t:'회랑으로 돌아간다',go:'hub'}]},
+
+/* ----- 다섯 번째 방 ----- */
+r5pre:{room:'다섯 번째 문 앞',checkpoint:true,text:[
+  '다섯 번째 문 앞. 입회인 칸이 지팡이를 짚고 서 있다. 그 뒤로 로잘리, 세르팡, 체이슨, 클레스.',
+  say('로잘리','여기까지 오신 후보는 고인 이후 처음이에요. 축하드려요. 아직 이르지만요.'),
+  say('칸','여기서부터는 나와 자네뿐일세.'),
+  say('세르팡','안에서 비명이 들리면 불러요. 들어갈지는 그때 가서 정할게요. 농담이에요. 반쯤은요.'),
+  say('클레스','나는 생각 안 하고 들어갈 걸세.'),
+  say('체이슨','입회인 외에는 방에 못 들어갑니다. 클레스, 규정 확인하고 말씀하시죠.'),
+  say('클레스','체이슨, 규정보다 사람 목숨이 먼저일세.')],
+  choices:[{t:'"고인은 어떻게 죽었습니까?"',go:'r5preq'},{t:'"들어가겠습니다."',go:'r5',cls:'main'},{t:'회랑으로 돌아간다',go:'hub'}]},
+r5preq:{room:'다섯 번째 문 앞',text:[
+  say('칸','공식적으로는 심장 발작일세.'),
+  say('체이슨','공식 기록은 그렇습니다. 저는 그 기록에 서명하지 않았습니다.'),
+  say('클레스','그리고 사망 전날, 나비관 접대비에서 아주 큰 돈이 빠져나갔지. 우연일 수도 있네. 나는 우연을 좋아하지 않지만.'),
+  say('로잘리','보세요, 다들 이렇게 친절하답니다. 유물이 당신을 고르면 나머지도 알게 되실 거예요.')],
+  choices:[{t:'"들어가겠습니다."',go:'r5',cls:'main'},{t:'회랑으로 돌아간다',go:'hub'}]},
+r5:{room:'다섯 번째 방 — 나비',checkpoint:true,text:[
+  '다섯 번째 방 — 나비의 방.',
+  '제단 위에 그것이 있다. 나비의 양 날개처럼 펼쳐진 두 자루의 얇은 칼날. 「호접(胡蝶)」.',
+  '칼날 위로 마흔여덟 장의 화투패가 원을 그리며 떠 있다. 칸이 문가에 서서 말없이 지켜본다.',
+  '목소리가 들린다. 아니, 목소리가 아니다. 머릿속에 꽃잎이 떨어지는 소리 같은 것.',
+  say('호접','마흔여덟 장 가운데, 나비가 앉은 패는 단 한 장. 그것을 집어라.')],
+  revisit:['제단 위의 호접. 떠도는 마흔여덟 장.',say('호접','나비가 앉은 패를 집어라.')],
+  puzzle:{cards:R5,pick:1,answer:['b1'],success:'r5oath',fail:'패가 손끝에서 재가 된다. 칼날 하나가 허공을 갈라 어깨를 스친다.',onSuccess:st=>{}},
+  choices:[{t:'회랑으로 돌아간다',go:'hub'}]},
+r5oath:{room:'다섯 번째 방 — 나비',text:[
+  '패를 집어 들자, 떠 있던 마흔일곱 장이 일제히 바닥으로 떨어진다.','남은 것은 당신 손의 한 장, 그리고 제단 위의 칼날.',
+  say('호접','나비관의 주인은, 무엇을 하는 자인가.')],
+  choices:[
+    {t:'"적을 베는 자."',fail:'그것은 멧돼지의 일이다.'},
+    {t:'"손님을 대접하고, 가문에 이익을 남기는 자."',fail:'그것은 껍데기다. 껍데기만 남은 나비를 본 적 있나.'},
+    {t:'"아무것도. 나는 그저 살아남고 싶을 뿐이다."',fail:'솔직하구나. 그러나 그것으로는 아무도 보낼 수 없다.'},
+    {t:'"죽은 자를 끝까지 배웅하는 자."',go:'r5accept',cls:'main'}
+  ]},
+r5accept:{room:'다섯 번째 방 — 나비',text:[
+  say('호접','……그래. 보내는 자.'),
+  '칼날에 손을 뻗는 순간, 제단 아래 바닥이 갈라진다.',
+  '검은 것들이 기어오른다. 이번엔 수십이 아니다. 하나의 거대한 덩어리. 고치처럼 웅크린, 눈이 하나 달린 것.',
+  '문이 부서질 듯 열린다. 총성 두 발. 클레스가 양손에 리볼버를 든 채 뛰어든다.',
+  say('클레스','규정은 나중에 따지세! 자네, 그 칼 쥐었으면 내 옆에 서게. 촉수는 내가 떨어뜨리지!')],
+  choices:[{t:'호접을 쥔다',go:'e1',raid:'boss',cls:'main'}]},
+
+/* ----- 엔딩 ----- */
+e1:{room:'나비관',enter:st=>{clearRoom(5);save()},text:[
+  '마지막 촉수가 재가 되어 흩어진다.',
+  '호접의 칼날이 당신의 손에 내려앉는다. 가볍다. 나비 날개만큼.',
+  say('칸','입회인으로서 확인했네. 호접이 주인을 골랐어.'),
+  say('칸','…"아버지"께서 보셨다면 기뻐하셨을 걸세.'),
+  say('로잘리','나비관의 새 주인께, 사슴관이 인사드려요.'),
+  say('세르팡','축하해요. 운도 실력이라고 하잖아요. 앞으로 멧돼지관이랑도 잘 지내 봐요. 물론 빚은 빚대로 계산하고요.'),
+  say('클레스','하하! 내가 졌네. 자네가 살아 나올 확률은 장부의 그 숫자들보다 낮게 봤거든. 앞으로 잘 부탁하네, 나비관 주인.'),
+  say('체이슨','클레스, 총 집어넣으십시오. 의례실 앞입니다.'),
+  say('체이슨','축하는 생략하겠습니다. 이제 정보를 들으실 자격이 생겼으니까요. 가시죠.')],
+  choices:[{t:'의례실로 돌아간다',go:'e2'}]},
+e2:{room:'나비관 지하 의례실',text:[
+  '의례실. 흰 국화는 그새 두 배로 쌓여 있다. 나비관의 뮤티드들이 일제히 무릎을 꿇는다. 처음 브로치를 건넸던 사용인이 종이를 내민다.',
+  ins('「주인님.」'),
+  '처음 받는 호칭이 낯설게 손끝에 걸린다.',
+  '체이슨이 품에서 증거 봉투를 꺼낸다.',
+  say('체이슨','고인의 손에 쥐여 있던 패입니다. 검시 전에 사라졌다가 제가 회수했습니다.'),
+  '봉투 안에서 나온 것은 화투패 한 장.',
+  '비광. 버들 아래 우산을 쓴 사내. 그 얼굴이 검게 칠해져 있다.',
+  '비의 달. 제비의 달.',
+  say('체이슨','제비관의 패입니다. 아직 아무도 의심하지 않습니다. 증거가 하나뿐이니까요.'),
+  say('로잘리','어머. 그럼 장례가 하나 더 필요해질지도 모르겠네요.'),
+  '로잘리는 여전히 미소 짓고 있었다.'],
+  choices:[{t:'…',go:'e3'}]},
+e3:{room:'계승',text:[ins('계승 · 제1장 「나비」<br><br>끝'),'나비관의 새 주인이 되었다.<br>그러나 장례는 아직 끝나지 않았다.'],
+  choices:[{t:'처음으로',fn:()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){};toTitle()},cls:'main'}]}
+};
+
+/* ---------- 레이드 설정 ---------- */
+const RAID_LINES=[
+  '바닥 틈에서 검은 물이 솟는다. 물이 아니다. 움직인다.',
+  '등 뒤의 벽이 숨을 쉰다. 벽지 아래로 무언가가 기어간다.',
+  '국화 향이 썩은 냄새로 바뀐다. 천장에서 검은 것이 늘어진다.',
+  '불빛이 한꺼번에 꺼진다. 어둠 속에서 젖은 것이 바닥을 끄는 소리.'
+];
+const RAIDS={
+  random:st=>({title:'돌발 레이드',lines:[pick(RAID_LINES),'촉수를 지닌 검은 것들이 튀어나온다!'],target:7+st.cleared*2,spawn:Math.max(520,950-st.cleared*90),life:Math.max(1350,2100-st.cleared*150),max:4+Math.floor(st.cleared/2),ally:st.flags.ally?3200:0}),
+  story3:st=>({title:'레이드 — 열린 새장',lines:['비어 있던 새장들이 일제히 덜컹거린다.','새가 아니다. 창살 사이로 검은 촉수가 흘러나온다. 하나, 둘, 열.','탕! 탕! 회랑 쪽에서 총성.',say('클레스','엎드리게! — 아니, 됐네. 자네는 앞에 있는 것만 베게. 나머지는 내 44구경이 맡지!')],target:14,spawn:720,life:1800,max:5,ally:3000}),
+  boss:st=>({title:'레이드 — 검은 고치',lines:['눈이 하나 달린 거대한 고치. 그 몸에서 촉수가 끝없이 돋아난다.','촉수를 베어 내면서, 고치의 눈을 노려라.'],boss:24,spawn:800,life:1900,max:5,ally:2600})
+};
+
+/* ---------- 핵심 흐름 ---------- */
+function newState(){return{scene:'i1',hp:5,maxHp:5,items:[],cleared:0,flags:{},raidCd:2,extra:[],lastLook:-1}}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function save(){checkpoint=clone(st);try{localStorage.setItem(SAVE_KEY,JSON.stringify(checkpoint))}catch(e){}}
+function loadSave(){try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null}catch(e){return null}}
+
+function go(id){
+  const sc=S[id];st.scene=id;st.extra=[];
+  st.rev=!!st.flags['v_'+id];st.flags['v_'+id]=1;
+  selected=new Set();
+  if(sc.puzzle)puzzleOrder=shuffle(sc.puzzle.cards.map(c=>c.id));
+  if(sc.enter)sc.enter(st);
+  if(sc.checkpoint)save();
+  render(true);
+}
+function clearRoom(n){if(st.cleared<n){st.cleared=n;st.hp=Math.min(st.maxHp,st.hp+1);sfx('ok')}}
+function gain(id){if(st.items.includes(id))return;st.items.push(id);toast('획득 — '+ITEMS[id].name);if(id==='knot'){st.maxHp++;st.hp++}updateTop()}
+
+function lineEl(ln){
+  const d=document.createElement('div');d.className='line';
+  if(typeof ln==='string'){d.innerHTML=ln}
+  else if(ln.s){d.classList.add('say');d.innerHTML=`<div class="nm">${ln.s}</div><div class="tx">${ln.t}</div>`}
+  else if(ln.sys){d.classList.add('sys');d.innerHTML=ln.sys}
+  else if(ln.ins){d.classList.add('ins');d.innerHTML=ln.ins}
+  else if(ln.bad){d.classList.add('bad');d.innerHTML=ln.bad}
+  return d;
+}
+function render(fresh){
+  const sc=S[st.scene];updateTop();
+  const main=$('#main');main.classList.remove('instant');
+  const tx=$('#text');tx.innerHTML='';
+  let lines=(st.rev&&sc.revisit)?sc.revisit:sc.text;
+  if(typeof lines==='function')lines=lines(st);
+  const all=(st.extra.length?[]:lines).concat(st.extra);
+  const useLines=st.extra.length?lines.concat(st.extra):all;
+  const step=0.32;
+  useLines.forEach((ln,i)=>{const el=lineEl(ln);el.style.animationDelay=(st.extra.length?0:i*step)+'s';tx.appendChild(el)});
+  const ch=$('#choices');ch.innerHTML='';
+  ch.style.animation='none';void ch.offsetWidth;ch.style.animation='';
+  ch.style.animationDelay=(st.extra.length?0:useLines.length*step)+'s';
+  if(sc.puzzle)renderPuzzle(sc,ch);
+  (sc.choices||[]).forEach(c=>{
+    if(c.if&&!c.if(st))return;
+    const b=document.createElement('button');b.className='ch '+(c.cls||'');
+    b.innerHTML=typeof c.t==='function'?c.t(st):c.t;
+    if(c.dis&&c.dis(st))b.disabled=true;
+    b.onclick=e=>{e.stopPropagation();choose(c)};
+    ch.appendChild(b);
+  });
+  if(fresh)main.scrollTop=0;else main.scrollTop=main.scrollHeight;
+}
+function renderPuzzle(sc,ch){
+  const p=sc.puzzle;
+  const info=document.createElement('div');info.className='pinfo';info.id='pinfo';
+  info.textContent=`패를 터치해 고르세요 — ${selected.size} / ${p.pick}`;
+  const g=document.createElement('div');g.className='grid';
+  g.innerHTML=puzzleOrder.map(id=>cardHTML(p.cards.find(c=>c.id===id))).join('');
+  g.querySelectorAll('.card').forEach(el=>{
+    const id=el.dataset.id;if(selected.has(id))el.classList.add('sel');
+    el.onclick=e=>{e.stopPropagation();sfx('tap');
+      if(selected.has(id)){selected.delete(id);el.classList.remove('sel')}
+      else{if(p.pick===1){selected.clear();g.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'))}
+        if(selected.size>=p.pick)return;selected.add(id);el.classList.add('sel')}
+      info.textContent=`패를 터치해 고르세요 — ${selected.size} / ${p.pick}`;sub.disabled=selected.size!==p.pick};
+  });
+  const sub=document.createElement('button');sub.className='ch main';sub.textContent='바친다';sub.disabled=selected.size!==p.pick;
+  sub.onclick=e=>{e.stopPropagation();
+    const ok=p.answer.length===selected.size&&p.answer.every(a=>selected.has(a));
+    if(ok){p.onSuccess(st);go(p.success)}
+    else{selected=new Set();st.extra=[bad(p.fail)];sfx('fail');if(hurt(1))return;render(false)}
+  };
+  ch.appendChild(info);ch.appendChild(g);ch.appendChild(sub);
+}
+function choose(c){
+  sfx('tap');
+  if(c.fn){c.fn();return}
+  if(c.fail){st.extra=[say('호접',c.fail),bad('칼날이 허공을 가르고, 피가 흐른다.')];sfx('fail');if(hurt(1))return;render(false);return}
+  if(c.act)c.act(st);
+  if(c.raid){startRaid(RAIDS[c.raid](st),()=>go(c.go));return}
+  if(c.explore&&st.flags.introDone){st.raidCd--;if(st.raidCd<=0&&Math.random()<0.24){st.raidCd=3;startRaid(RAIDS.random(st),()=>go(c.go));return}}
+  go(c.go);
+}
+function updateTop(){
+  const sc=S[st.scene];$('#room').textContent=sc?sc.room:'';
+  let h='';for(let i=0;i<st.maxHp;i++)h+=`<span class="bf ${i<st.hp?'':'e'}">${BF}</span>`;
+  $('#hp').innerHTML=h;
+  const rh=document.getElementById('rhp');if(rh)rh.innerHTML=h;
+}
+function hurt(n){
+  st.hp=Math.max(0,st.hp-n);updateTop();sfx('hit');
+  const f=$('#hurtfx');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+  const g=$('#raid').classList.contains('on')?$('#raid'):$('#game');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');
+  if(st.hp<=0){gameOver();return true}return false;
+}
+function gameOver(){stopRaid();sfx('die');setTimeout(()=>$('#over').classList.add('on'),400)}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+function toTitle(){stopRaid();$('#over').classList.remove('on');$('#game').classList.remove('on');$('#title').classList.add('on');$('#bCont').style.display=loadSave()?'':'none'}
+
+/* ---------- 레이드 ---------- */
+let R=null;
+const TENT='<svg viewBox="0 0 60 90"><path d="M30 88C12 72 48 58 28 40S42 14 30 6" stroke="#050305" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M30 88C12 72 48 58 28 40S42 14 30 6" stroke="#3b1446" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="30" cy="8" r="5" fill="#d13a3a"/><ellipse cx="30" cy="86" rx="16" ry="5" fill="#050305"/></svg>';
+function startRaid(cfg,onWin){
+  sfx('raid');
+  const ov=$('#raid');ov.classList.add('on');
+  ov.innerHTML=`<div class="rhud"><div class="rt">${cfg.title}</div><div id="rhp" style="display:flex;gap:2px"></div></div><div class="pbar"><i id="rbar"></i></div><div class="arena" id="arena"></div>`;
+  updateTop();
+  const pan=document.createElement('div');pan.className='rpanel';
+  pan.innerHTML=`<h2>검은 것들</h2>`;
+  cfg.lines.forEach(l=>{const e=lineEl(l);e.style.opacity=1;e.style.animation='none';pan.appendChild(e)});
+  const tip=document.createElement('p');tip.style.cssText='font-size:13px;color:#a98bb3';
+  tip.innerHTML=cfg.boss?'촉수를 터치해 베고, 가운데 고치의 눈을 계속 터치하세요.<br>촉수가 덮치기 전에(막대가 다 줄기 전에) 베어야 합니다.':`촉수를 터치해 베어 내세요. 목표: ${cfg.target}개.<br>막대가 다 줄면 촉수가 당신을 덮칩니다.`;
+  pan.appendChild(tip);
+  const b=document.createElement('button');b.className='btn';b.textContent='맞선다';b.style.marginTop='10px';
+  b.onclick=()=>{pan.remove();runRaid(cfg,onWin)};
+  pan.appendChild(b);$('#arena').appendChild(pan);
+}
+function runRaid(cfg,onWin){
+  const ar=$('#arena');
+  const life=cfg.life*(st.items.includes('feathers')?1.2:1);
+  R={alive:new Set(),timers:[],kills:0,bossHp:cfg.boss||0,over:false};
+  const prog=()=>{const p=cfg.boss?1-R.bossHp/cfg.boss:R.kills/cfg.target;$('#rbar').style.width=Math.min(100,p*100)+'%'};
+  const flt=(x,y,t)=>{const f=document.createElement('div');f.className='float';f.style.left=x;f.style.top=y;f.textContent=t;ar.appendChild(f);setTimeout(()=>f.remove(),1200)};
+  const kill=(el,ally)=>{
+    if(!R||!R.alive.has(el))return;R.alive.delete(el);clearTimeout(el._t);
+    el.classList.add('dead');setTimeout(()=>el.remove(),350);sfx('kill');
+    if(ally)flt(el.style.left,el.style.top,pick(['탕!','탕! 탕!','"하나 더!"','"뒤는 맡기게!"']));
+    R.kills++;prog();
+    if(!cfg.boss&&R.kills>=cfg.target)finish(true);
+  };
+  const spawn=()=>{
+    if(R.over||R.alive.size>=cfg.max)return;
+    const el=document.createElement('div');el.className='tent';el.innerHTML=TENT+`<div class="lb" style="animation-duration:${life}ms"></div>`;
+    let x,y,tries=0;
+    do{x=10+Math.random()*80;y=16+Math.random()*70;tries++}while(cfg.boss&&Math.abs(x-50)<18&&Math.abs(y-46)<20&&tries<20);
+    el.style.left=x+'%';el.style.top=y+'%';
+    el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();kill(el,false)});
+    el._t=setTimeout(()=>{
+      if(!R||!R.alive.has(el))return;R.alive.delete(el);el.classList.add('strike');setTimeout(()=>el.remove(),300);
+      if(hurt(1))return;
+    },life);
+    R.alive.add(el);ar.appendChild(el);
+  };
+  if(cfg.boss){
+    const bo=document.createElement('div');bo.className='boss';bo.innerHTML='<div class="eye"></div>';
+    bo.addEventListener('pointerdown',e=>{e.preventDefault();if(R.over)return;R.bossHp--;sfx('boss');bo.classList.remove('hit');void bo.offsetWidth;bo.classList.add('hit');prog();if(R.bossHp<=0){bo.style.transition='opacity .6s';bo.style.opacity=0;finish(true)}});
+    ar.appendChild(bo);
+  }
+  R.timers.push(setInterval(spawn,cfg.spawn));spawn();
+  if(cfg.ally)R.timers.push(setInterval(()=>{const a=[...R.alive];if(a.length)kill(a[0],true)},cfg.ally));
+  prog();
+  function finish(win){
+    if(R.over)return;R.over=true;R.timers.forEach(clearInterval);
+    R.alive.forEach(el=>{clearTimeout(el._t);el.classList.add('dead')});
+    sfx('ok');
+    setTimeout(()=>{
+      const pan=document.createElement('div');pan.className='rpanel';
+      pan.innerHTML=`<h2>격퇴</h2><p>검은 것들이 물러났다.<br>바닥에 남은 것은 젖은 자국과, 희미한 바다 냄새뿐.</p>`;
+      const b=document.createElement('button');b.className='btn';b.textContent='계속';
+      b.onclick=()=>{stopRaid();onWin()};pan.appendChild(b);ar.appendChild(pan);
+    },500);
+  }
+}
+function stopRaid(){
+  if(R){R.over=true;R.timers.forEach(clearInterval);R.alive.forEach(el=>clearTimeout(el._t));R=null}
+  const ov=$('#raid');ov.classList.remove('on');ov.innerHTML='';
+}
+
+/* ---------- 소리 (WebAudio 합성) ---------- */
+let AC=null,drone=null,soundOn=true;
+/* 배경음악: 유튜브 영상 (인터넷 연결 필요). 재생이 안 되면 합성 배경음으로 대체 */
+const BGM_ID='B51Ku4wXAbY';
+let yt=null,ytOK=false,bgmStarted=false;
+function initAudio(){
+  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(AC&&AC.state==='suspended')AC.resume();
+  if(!bgmStarted){bgmStarted=true;startBGM()}
+}
+function startBGM(){
+  const fallback=setTimeout(()=>{if(!ytOK)startDrone()},9000);
+  window.onYouTubeIframeAPIReady=()=>{
+    yt=new YT.Player('yt',{width:200,height:120,videoId:BGM_ID,
+      playerVars:{autoplay:1,loop:1,playlist:BGM_ID,controls:0,playsinline:1,disablekb:1,rel:0},
+      events:{
+        onReady:e=>{e.target.setVolume(45);if(soundOn)e.target.playVideo()},
+        onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){ytOK=true;clearTimeout(fallback);stopDrone()}
+          if(e.data===YT.PlayerState.ENDED){e.target.seekTo(0);e.target.playVideo()}},
+        onError:()=>{ytOK=false;clearTimeout(fallback);startDrone()}
+      }});
+  };
+  const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';
+  sc.onerror=()=>{clearTimeout(fallback);startDrone()};
+  document.head.appendChild(sc);
+}
+function startDrone(){
+  if(!AC||drone)return;
+  const g=AC.createGain();g.gain.value=0;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=280;
+  [55,82.4,110.6,164.8].forEach((fr,i)=>{const o=AC.createOscillator();o.type=i%2?'sine':'sawtooth';o.frequency.value=fr;
+    const lg=AC.createGain();lg.gain.value=i===3?0.25:1;
+    const l=AC.createOscillator();l.frequency.value=0.07+i*0.03;const la=AC.createGain();la.gain.value=1.5;l.connect(la);la.connect(o.frequency);l.start();
+    o.connect(lg);lg.connect(f);o.start()});
+  f.connect(g);g.connect(AC.destination);g.gain.linearRampToValueAtTime(soundOn?0.03:0,AC.currentTime+4);drone=g;
+}
+function stopDrone(){if(drone&&AC)drone.gain.setTargetAtTime(0,AC.currentTime,0.3)}
+function setBGM(on){
+  if(ytOK&&yt){on?yt.playVideo():yt.pauseVideo()}
+  else if(yt&&on&&!drone){try{yt.playVideo()}catch(e){}}
+  if(drone&&AC&&!ytOK)drone.gain.setTargetAtTime(on?0.03:0,AC.currentTime,0.3);
+}
+function tone(fr,dur,type,vol,to,delay){
+  if(!AC||!soundOn)return;const t=AC.currentTime+(delay||0);
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(fr,t);
+  if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.05);
+}
+function noise(dur,vol){
+  if(!AC||!soundOn)return;const b=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=vol;s.connect(g);g.connect(AC.destination);s.start();
+}
+function sfx(k){
+  if(!AC||!soundOn)return;
+  if(k==='tap')tone(660,0.05,'sine',0.04);
+  else if(k==='kill'){tone(900,0.09,'triangle',0.08,300);noise(0.08,0.06)}
+  else if(k==='boss'){tone(120,0.15,'square',0.07,60);noise(0.06,0.05)}
+  else if(k==='hit'){noise(0.25,0.18);tone(80,0.35,'sine',0.3,40)}
+  else if(k==='fail')tone(130,0.45,'square',0.06,60);
+  else if(k==='ok')[523,659,784,1047].forEach((f,i)=>tone(f,0.5,'sine',0.07,null,i*0.09));
+  else if(k==='raid'){tone(45,1.4,'sawtooth',0.14,30);tone(47,1.4,'sawtooth',0.1,31)}
+  else if(k==='die')tone(200,1.5,'triangle',0.12,40);
+}
+
+/* ---------- UI 연결 ---------- */
+(function petals(){const p=$('#petals');for(let i=0;i<22;i++){const s=document.createElement('span');s.className='petal';s.style.left=Math.random()*100+'%';s.style.animationDuration=(7+Math.random()*9)+'s';s.style.animationDelay=(-Math.random()*14)+'s';s.style.transform=`scale(${.5+Math.random()})`;p.appendChild(s)}})();
+function enterGame(){initAudio();$('#title').classList.remove('on');$('#game').classList.add('on')}
+$('#bStart').onclick=()=>{enterGame();st=newState();checkpoint=clone(st);try{localStorage.removeItem(SAVE_KEY)}catch(e){}go('i1')};
+$('#bCont').onclick=()=>{const s=loadSave();if(!s)return;enterGame();st=s;checkpoint=clone(s);st.flags['v_'+st.scene]=0;go(st.scene)};
+if(loadSave())$('#bCont').style.display='';
+$('#main').addEventListener('click',()=>$('#main').classList.add('instant'));
+$('#bInv').onclick=()=>{
+  $('#invList').innerHTML=st.items.length?st.items.map(id=>`<div class="item"><b>${ITEMS[id].name}</b><div>${ITEMS[id].desc}</div></div>`).join(''):'<p>아무것도 없다.</p>';
+  $('#inv').classList.add('on')};
+$('#bInvClose').onclick=()=>$('#inv').classList.remove('on');
+$('#inv').onclick=e=>{if(e.target.id==='inv')$('#inv').classList.remove('on')};
+$('#bSnd').onclick=()=>{initAudio();soundOn=!soundOn;$('#bSnd').style.opacity=soundOn?1:.35;setBGM(soundOn)};
+$('#bRetry').onclick=()=>{$('#over').classList.remove('on');st=clone(checkpoint);st.hp=st.maxHp;go(st.scene)};
+$('#bOverTitle').onclick=toTitle;
+</script>
+</body>
+</html>
